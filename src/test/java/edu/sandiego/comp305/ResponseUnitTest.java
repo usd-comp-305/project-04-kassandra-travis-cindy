@@ -33,7 +33,7 @@ class ResponseUnitTest {
 
         assertFalse(unit.isAvailable());
         assertEquals(alert, unit.getAssignedAlert());
-        assertEquals(AlertStatus.INVESTIGATING, alert.getStatus());
+        assertEquals(AlertFileReader.AlertStatus.INVESTIGATING, alert.getStatus());
     }
 
     @Test

@@ -81,4 +81,11 @@ public class AlertFileReader {
                     "Threat type or severity is not recognized.", exception);
         }
     }
+
+    public enum AlertStatus {
+        WAITING,
+        INVESTIGATING,
+        RESOLVED,
+        BLOCKED
+    }
 }
