@@ -33,7 +33,7 @@ class SecurityAlertTest {
                 Severity.LOW
         );
 
-        assertEquals(AlertFileReader.AlertStatus.WAITING, alert.getStatus());
+        assertEquals(AlertStatus.WAITING, alert.getStatus());
         assertFalse(alert.isResolved());
     }
 
@@ -41,26 +41,34 @@ class SecurityAlertTest {
     void workRequiredMatchesSeverity() {
         assertEquals(
                 1,
-                createAlert(ThreatType.PHISHING, Severity.LOW)
-                        .getWorkRemaining()
+                createAlert(
+                        ThreatType.PHISHING,
+                        Severity.LOW
+                ).getWorkRemaining()
         );
 
         assertEquals(
                 2,
-                createAlert(ThreatType.SUSPICIOUS_LOGIN, Severity.MEDIUM)
-                        .getWorkRemaining()
+                createAlert(
+                        ThreatType.SUSPICIOUS_LOGIN,
+                        Severity.MEDIUM
+                ).getWorkRemaining()
         );
 
         assertEquals(
                 3,
-                createAlert(ThreatType.MALWARE, Severity.HIGH)
-                        .getWorkRemaining()
+                createAlert(
+                        ThreatType.MALWARE,
+                        Severity.HIGH
+                ).getWorkRemaining()
         );
 
         assertEquals(
                 4,
-                createAlert(ThreatType.RANSOMWARE, Severity.CRITICAL)
-                        .getWorkRemaining()
+                createAlert(
+                        ThreatType.RANSOMWARE,
+                        Severity.CRITICAL
+                ).getWorkRemaining()
         );
     }
 
@@ -73,7 +81,10 @@ class SecurityAlertTest {
 
         alert.beginInvestigation();
 
-        assertEquals(AlertFileReader.AlertStatus.INVESTIGATING, alert.getStatus());
+        assertEquals(
+                AlertStatus.INVESTIGATING,
+                alert.getStatus()
+        );
     }
 
     @Test
@@ -98,7 +109,11 @@ class SecurityAlertTest {
         alert.beginInvestigation();
         alert.performWork(1);
 
-        assertEquals(AlertFileReader.AlertStatus.INVESTIGATING, alert.getStatus());
+        assertEquals(
+                AlertStatus.INVESTIGATING,
+                alert.getStatus()
+        );
+
         assertFalse(alert.isResolved());
     }
 
@@ -113,7 +128,7 @@ class SecurityAlertTest {
         alert.performWork(2);
 
         assertEquals(0, alert.getWorkRemaining());
-        assertEquals(AlertFileReader.AlertStatus.RESOLVED, alert.getStatus());
+        assertEquals(AlertStatus.RESOLVED, alert.getStatus());
         assertTrue(alert.isResolved());
     }
 
@@ -139,7 +154,7 @@ class SecurityAlertTest {
 
         alert.markBlocked();
 
-        assertEquals(AlertFileReader.AlertStatus.BLOCKED, alert.getStatus());
+        assertEquals(AlertStatus.BLOCKED, alert.getStatus());
         assertFalse(alert.isResolved());
     }
 

@@ -22,33 +22,41 @@ class ResponseUnitTest {
     @Test
     void assignAlertStoresSupportedAlert() {
         ResponseUnit unit = new GeneralSecurityAnalyst(1);
+
         SecurityAlert alert = new SecurityAlert(
                 1,
                 ThreatType.PHISHING,
                 Severity.MEDIUM,
                 "192.168.1.5",
-                "email-server");
+                "email-server"
+        );
 
         unit.assignAlert(alert);
 
         assertFalse(unit.isAvailable());
         assertEquals(alert, unit.getAssignedAlert());
-        assertEquals(AlertFileReader.AlertStatus.INVESTIGATING, alert.getStatus());
+        assertEquals(
+                AlertStatus.INVESTIGATING,
+                alert.getStatus()
+        );
     }
 
     @Test
     void assignAlertRejectsUnsupportedThreat() {
         ResponseUnit unit = new GeneralSecurityAnalyst(1);
+
         SecurityAlert alert = new SecurityAlert(
                 1,
                 ThreatType.MALWARE,
                 Severity.HIGH,
                 "10.0.0.5",
-                "file-server");
+                "file-server"
+        );
 
         assertThrows(
                 IllegalArgumentException.class,
-                () -> unit.assignAlert(alert));
+                () -> unit.assignAlert(alert)
+        );
     }
 
     @Test
@@ -60,20 +68,23 @@ class ResponseUnitTest {
                 ThreatType.PHISHING,
                 Severity.LOW,
                 "192.168.1.5",
-                "email-server");
+                "email-server"
+        );
 
         SecurityAlert secondAlert = new SecurityAlert(
                 2,
                 ThreatType.SUSPICIOUS_LOGIN,
                 Severity.LOW,
                 "192.168.1.9",
-                "account-server");
+                "account-server"
+        );
 
         unit.assignAlert(firstAlert);
 
         assertThrows(
                 IllegalStateException.class,
-                () -> unit.assignAlert(secondAlert));
+                () -> unit.assignAlert(secondAlert)
+        );
     }
 
     @Test
@@ -83,6 +94,7 @@ class ResponseUnitTest {
         unit.respond();
 
         assertTrue(unit.isAvailable());
+        assertNull(unit.getAssignedAlert());
         assertEquals(0, unit.getCompletedAlerts());
     }
 }
