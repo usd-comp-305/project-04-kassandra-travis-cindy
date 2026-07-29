@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
+/** Tests CSV reading and alert parsing behavior. */
 class AlertFileReaderTest {
     @Test
     void readAlertsReturnsValidAlerts() {
@@ -30,4 +31,17 @@ class AlertFileReaderTest {
         assertThrows(IllegalArgumentException.class,
                 () -> reader.parseAlert("MALWARE,HIGH,10.0.0.1", 1));
     }
+
+    @Test
+    void parseAlertRejectsUnknownThreatType() {
+        AlertFileReader reader = new AlertFileReader();
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> reader.parseAlert(
+                        "INVALID,LOW,192.168.1.1,email-server",
+                        1));
+    }
+
 }
+

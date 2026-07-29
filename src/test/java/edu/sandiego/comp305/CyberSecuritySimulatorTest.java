@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
+/** Tests simulator state, round progression, and error handling. */
 class CyberSecuritySimulatorTest {
     @Test
     void newSimulatorStartsAtRoundZero() {
@@ -45,5 +46,43 @@ class CyberSecuritySimulatorTest {
                         new ArrayList<>(),
                         new ArrayList<>(),
                         null));
+    }
+
+    @Test
+    void runRoundIncrementsRoundNumber() {
+        SecurityAlert alert = new SecurityAlert(
+                1,
+                ThreatType.PHISHING,
+                Severity.LOW,
+                "192.168.1.1",
+                "email-server");
+
+        CyberSecuritySimulator simulator = new CyberSecuritySimulator(
+                List.of(alert),
+                List.of(new GeneralSecurityAnalyst(1)),
+                new FirstComeScheduler());
+
+        simulator.runRound();
+
+        assertEquals(1, simulator.getRoundNumber());
+    }
+
+    @Test
+    void runRejectsAlertsWithoutResponseUnits() {
+        SecurityAlert alert = new SecurityAlert(
+                1,
+                ThreatType.PHISHING,
+                Severity.LOW,
+                "192.168.1.1",
+                "email-server");
+
+        CyberSecuritySimulator simulator = new CyberSecuritySimulator(
+                List.of(alert),
+                List.of(),
+                new FirstComeScheduler());
+
+        assertThrows(
+                IllegalStateException.class,
+                simulator::run);
     }
 }

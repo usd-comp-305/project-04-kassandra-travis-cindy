@@ -13,6 +13,15 @@ public class CyberSecuritySimulator {
     private final AlertScheduler scheduler;
     private int roundNumber;
 
+    /**
+     * Creates a simulator with the provided alerts, response units,
+     * and alert-scheduling strategy.
+     *
+     * @param alerts alerts waiting to be processed
+     * @param responseUnits units available to respond to alerts
+     * @param scheduler strategy used to assign alerts to response units
+     * @throws IllegalArgumentException if any argument is null
+     */
     public CyberSecuritySimulator(
             List<SecurityAlert> alerts,
             List<ResponseUnit> responseUnits,
@@ -29,6 +38,13 @@ public class CyberSecuritySimulator {
         this.roundNumber = 0;
     }
 
+    /**
+     * Runs simulation rounds until all alerts have been resolved
+     * and all response units are available.
+     *
+     * @throws IllegalStateException if alerts are waiting but no response
+     *         units are available
+     */
     public void run() {
         if (!waitingAlerts.isEmpty() && responseUnits.isEmpty()) {
             throw new IllegalStateException(
@@ -40,18 +56,25 @@ public class CyberSecuritySimulator {
         }
     }
 
+
+    /**
+     * Executes one simulation round by assigning waiting alerts,
+     * allowing response units to respond, and recording resolved alerts.
+     */
     public void runRound() {
         if (simulationIsComplete()) {
             return;
         }
 
         roundNumber++;
+        // Assign waiting alerts according to the selected scheduling strategy.
         scheduler.assignAlerts(waitingAlerts, responseUnits);
 
         for (ResponseUnit unit : responseUnits) {
             unit.respond();
             SecurityAlert alert = unit.getAssignedAlert();
 
+            // Record each resolved alert only once.
             if (alert != null && alert.isResolved()
                     && !resolvedAlerts.contains(alert)) {
                 resolvedAlerts.add(alert);
@@ -61,6 +84,13 @@ public class CyberSecuritySimulator {
         printRound();
     }
 
+
+    /**
+     * Determines whether all alerts have been processed and all response
+     * units have finished their assignments.
+     *
+     * @return true if no alerts are waiting and every response unit is available
+     */
     public boolean simulationIsComplete() {
         if (!waitingAlerts.isEmpty()) {
             return false;
@@ -75,6 +105,10 @@ public class CyberSecuritySimulator {
         return true;
     }
 
+    /**
+     * Prints the current round number, response-unit assignments,
+     * and alert totals.
+     */
     public void printRound() {
         System.out.println("==============================================================");
         System.out.println("Round " + roundNumber);
@@ -97,9 +131,11 @@ public class CyberSecuritySimulator {
         System.out.println("==============================================================");
     }
 
+
     public int getRoundNumber() {
         return roundNumber;
     }
+
 
     public Queue<SecurityAlert> getWaitingAlerts() {
         return new LinkedList<>(waitingAlerts);
