@@ -10,6 +10,17 @@ import java.util.List;
 
 /** Reads cybersecurity alerts from a CSV resource file. */
 public class AlertFileReader {
+
+    /**
+     * Reads and parses alerts from a CSV resource file.
+     *
+     * <p>Blank lines and lines beginning with a hash symbol are ignored.</p>
+     *
+     * @param fileName name of the CSV resource file
+     * @return alerts parsed from the file
+     * @throws IllegalArgumentException if the filename is blank, the file
+     *         cannot be found or read, or a line contains invalid alert data
+     */
     public List<SecurityAlert> readAlerts(String fileName) {
         if (fileName == null || fileName.isBlank()) {
             throw new IllegalArgumentException("Alert file name cannot be blank.");
@@ -29,11 +40,14 @@ public class AlertFileReader {
 
             while ((line = reader.readLine()) != null) {
                 lineNumber++;
+
+                // Ignore blank lines and comment lines in the CSV file.
                 if (line.isBlank() || line.trim().startsWith("#")) {
                     continue;
                 }
 
                 try {
+                    // Assign IDs only to valid alert records.
                     alerts.add(parseAlert(line, alertId));
                     alertId++;
                 } catch (IllegalArgumentException exception) {
@@ -50,6 +64,16 @@ public class AlertFileReader {
         return alerts;
     }
 
+    /**
+     * Parses one CSV record into a security alert.
+     *
+     * @param line CSV record containing threat type, severity, source address,
+     *             and target system
+     * @param alertId positive identifier assigned to the alert
+     * @return security alert created from the CSV record
+     * @throws IllegalArgumentException if the line, identifier, or field values
+     *         are invalid
+     */
     public SecurityAlert parseAlert(String line, int alertId) {
         if (line == null || line.isBlank()) {
             throw new IllegalArgumentException("Alert line cannot be blank.");
@@ -58,6 +82,7 @@ public class AlertFileReader {
             throw new IllegalArgumentException("Alert ID must be positive.");
         }
 
+        // Preserve empty fields so missing CSV values can be detected.
         String[] values = line.split(",", -1);
         if (values.length != 4) {
             throw new IllegalArgumentException(
@@ -72,6 +97,7 @@ public class AlertFileReader {
         }
 
         try {
+            // Convert text fields to their corresponding enum values.
             ThreatType threatType = ThreatType.valueOf(values[0].trim().toUpperCase());
             Severity severity = Severity.valueOf(values[1].trim().toUpperCase());
             return new SecurityAlert(

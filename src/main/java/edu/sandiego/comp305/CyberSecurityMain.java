@@ -10,6 +10,11 @@ public final class CyberSecurityMain {
     private CyberSecurityMain() {
     }
 
+    /**
+     * Starts the simulator using command-line arguments.
+     *
+     * @param args alert filename, scheduler option, and response-unit counts
+     */
     public static void main(String[] args) {
         try {
             runProgram(args);
@@ -19,6 +24,14 @@ public final class CyberSecurityMain {
         }
     }
 
+    /**
+     * Validates command-line arguments, creates the requested simulation
+     * components, and runs the simulator.
+     *
+     * @param args alert filename, scheduler option, and response-unit counts
+     * @throws IllegalArgumentException if the arguments are missing or invalid
+     * @throws IllegalStateException if the simulation cannot process its alerts
+     */
     static void runProgram(String[] args) {
         if (args == null || args.length != REQUIRED_ARGUMENTS) {
             throw new IllegalArgumentException(
@@ -36,14 +49,23 @@ public final class CyberSecurityMain {
                     "At least one response unit is required.");
         }
 
+        // Load the alerts and create the requested response units.
         List<SecurityAlert> alerts =
                 new AlertFileReader().readAlerts(alertFileName);
         List<ResponseUnit> units = createResponseUnits(
                 generalCount, malwareCount, networkCount);
 
+        // Run the simulation using the selected scheduler.
         new CyberSecuritySimulator(alerts, units, scheduler).run();
     }
 
+    /**
+     * Creates the scheduling strategy selected by the user.
+     *
+     * @param option "-f" for first-come scheduling or "-p" for priority scheduling
+     * @return the selected alert scheduler
+     * @throws IllegalArgumentException if the scheduler option is invalid
+     */
     static AlertScheduler createScheduler(String option) {
         if ("-f".equalsIgnoreCase(option)) {
             return new FirstComeScheduler();
@@ -55,6 +77,14 @@ public final class CyberSecurityMain {
                 "Scheduler must be -f for first-come or -p for priority.");
     }
 
+    /**
+     * Converts a command-line value into a nonnegative response-unit count.
+     *
+     * @param value text containing the requested count
+     * @param unitName response-unit name used in error messages
+     * @return parsed nonnegative count
+     * @throws IllegalArgumentException if the value is not an integer or is negative
+     */
     static int parseNonNegativeCount(String value, String unitName) {
         try {
             int count = Integer.parseInt(value);
@@ -70,6 +100,14 @@ public final class CyberSecurityMain {
         }
     }
 
+    /**
+     * Creates response units in general, malware, and network order.
+     *
+     * @param generalCount number of general security analysts
+     * @param malwareCount number of malware analysts
+     * @param networkCount number of network defense units
+     * @return list containing the requested response units
+     */
     static List<ResponseUnit> createResponseUnits(
             int generalCount,
             int malwareCount,
@@ -77,6 +115,7 @@ public final class CyberSecurityMain {
         List<ResponseUnit> units = new ArrayList<>();
         int unitId = 1;
 
+        // Assign consecutive IDs while creating each requested unit type.
         for (int count = 0; count < generalCount; count++) {
             units.add(new GeneralSecurityAnalyst(unitId++));
         }
@@ -90,6 +129,9 @@ public final class CyberSecurityMain {
         return units;
     }
 
+    /**
+     * Prints the required command-line argument format.
+     */
     private static void printUsage() {
         System.err.println(
                 "Usage: java CyberSecurityMain <alert-file> <-f|-p> "
